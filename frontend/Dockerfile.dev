@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1.7
+# Frontend Angular — desenvolvimento com hot reload (ng serve).
+# Usado APENAS pelo docker-compose.dev.yml (bind mount + polling).
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine
+WORKDIR /app
+
+# Polling necessário para HMR funcionar com bind mount em WSL/macOS.
+ENV CHOKIDAR_USEPOLLING=true \
+    WATCHPACK_POLLING=true
+
+EXPOSE 4200
+
+# node_modules pode ser montado como volume nomeado para evitar conflito
+# entre host e container. O CMD garante install se a pasta estiver vazia.
+CMD ["sh", "-c", "if [ ! -f node_modules/.installed ] || [ package-lock.json -nt node_modules/.installed ]; then npm install --no-audit --no-fund && touch node_modules/.installed; fi && npm run start -- --host 0.0.0.0 --port 4200 --poll 2000"]

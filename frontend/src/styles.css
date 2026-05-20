@@ -1,0 +1,22 @@
+/* Estilos globais do Personal Sound. */
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ps-bg);
+  color: var(--ps-fg);
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

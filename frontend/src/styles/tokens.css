@@ -1,0 +1,44 @@
+/*
+ * Personal Sound — tokens do tema dark premium (RNF011).
+ * Base escura por padrão; `--ps-brand` é sobrescrito por cliente (RF031).
+ */
+:root {
+  /* Superfícies */
+  --ps-bg: #0b0b0f;
+  --ps-surface: #15151c;
+  --ps-surface-2: #1e1e28;
+  --ps-border: #2a2a36;
+
+  /* Texto */
+  --ps-fg: #f4f4f6;
+  --ps-fg-muted: #a0a0ad;
+
+  /* Acentos */
+  --ps-accent: #7c5cff; /* premium */
+  --ps-accent-hover: #9277ff;
+  --ps-brand: var(--ps-accent); /* sobrescrito por cliente — RF031 */
+
+  /* Estados */
+  --ps-success: #34d399;
+  --ps-warning: #fbbf24;
+  --ps-danger: #f87171;
+}
+
+/*
+ * Mapeamento dos tokens para o tema do Tailwind v4 (`@theme`),
+ * disponibilizando utilitários como `bg-bg`, `text-fg`, `text-brand`.
+ */
+@theme inline {
+  --color-bg: var(--ps-bg);
+  --color-surface: var(--ps-surface);
+  --color-surface-2: var(--ps-surface-2);
+  --color-border: var(--ps-border);
+  --color-fg: var(--ps-fg);
+  --color-fg-muted: var(--ps-fg-muted);
+  --color-accent: var(--ps-accent);
+  --color-accent-hover: var(--ps-accent-hover);
+  --color-brand: var(--ps-brand);
+  --color-success: var(--ps-success);
+  --color-warning: var(--ps-warning);
+  --color-danger: var(--ps-danger);
+}
