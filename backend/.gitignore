@@ -1,0 +1,28 @@
+# compilados e build outputs
+/dist
+/build
+*.tsbuildinfo
+
+# dependências
+/node_modules
+
+# testes e coverage
+/coverage
+
+# logs gerados em runtime
+logs/
+*.log
+npm-debug.log*
+
+# variáveis de ambiente (segredos)
+.env
+.env.*
+!.env.example
+
+# editores / artefatos locais
+.idea/
+.vscode/
+*.userprefs
+
+# sistema operacional
+.DS_Store

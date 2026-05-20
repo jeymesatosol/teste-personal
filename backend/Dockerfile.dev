@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1.7
+# Backend NestJS — desenvolvimento com hot reload (nest start --watch)
+# Usado APENAS pelo docker-compose.dev.yml (bind mount + reload)
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine
+WORKDIR /app
+
+# Polling para que o watch funcione com bind mount em WSL/macOS.
+ENV NODE_ENV=development \
+    CHOKIDAR_USEPOLLING=true \
+    PORT=3000
+
+# wget para healthcheck; ffmpeg/ffprobe para a análise de áudio.
+RUN apk add --no-cache wget ffmpeg
+
+# Instalar dependências a partir dos manifests (cache de camada).
+# O código-fonte é montado via bind mount no compose.dev — não copiar aqui.
+COPY package.json package-lock.json ./
+RUN npm ci
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget --quiet --spider http://localhost:3000/health || exit 1
+
+CMD ["npm", "run", "start:dev"]

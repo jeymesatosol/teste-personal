@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/.git
+**/.gitignore
+**/.idea
+**/.vscode
+**/Dockerfile*
+**/docker-compose*
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/test
+**/*.spec.ts
