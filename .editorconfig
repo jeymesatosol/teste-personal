@@ -1,0 +1,30 @@
+# EditorConfig — Personal Sound
+# Aplica em qualquer IDE (VSCode, JetBrains) — base comum para front e back.
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Frontend (Angular) e Backend (NestJS) — ambos TypeScript/Node
+[*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,html,css,scss,md,yml,yaml}]
+indent_size = 2
+
+# SQL — migrações e scripts de banco
+[*.sql]
+indent_size = 4
+
+# Makefile precisa de tab
+[{Makefile,makefile}]
+indent_style = tab
+
+# package-lock e lock files
+[{package-lock.json,pnpm-lock.yaml,yarn.lock}]
+indent_size = unset
+insert_final_newline = unset

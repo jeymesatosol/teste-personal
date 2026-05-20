@@ -1,0 +1,14 @@
+{
+  "name": "personal-sound",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo do Personal Sound — frontend Angular + backend NestJS + infraestrutura.",
+  "license": "UNLICENSED",
+  "author": "Guilherme Brogio",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "compose:config": "docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet"
+  }
+}

@@ -1,0 +1,42 @@
+# Normaliza line endings — evita "diff" falso entre Windows/Linux/macOS (RNF003, qualidade)
+* text=auto eol=lf
+
+# JS/TS — frontend Angular e backend NestJS
+*.ts       text
+*.tsx      text
+*.js       text
+*.jsx      text
+*.mjs      text
+*.cjs      text
+*.json     text
+*.html     text
+*.css      text
+*.scss     text
+*.md       text
+
+# SQL
+*.sql      text
+
+# Shell / config
+*.sh       text eol=lf
+*.ps1      text eol=crlf
+Dockerfile text
+*.yml      text
+*.yaml     text
+*.toml     text
+*.conf     text
+
+# Binários — não tentar diff/merge
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.ico      binary
+*.svg      text
+*.woff     binary
+*.woff2    binary
+*.mp3      binary
+*.wav      binary
+*.flac     binary
+*.pdf      binary
+*.zip      binary

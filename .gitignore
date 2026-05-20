@@ -1,0 +1,17 @@
+# Docker / ambiente
+.env
+.env.dev
+.env.hom
+.env.prod
+docker/proxy/certs/*.crt
+docker/proxy/certs/*.key
+docker/postgres/backups/
+
+# Dependências da raiz — o monorepo não usa workspaces npm na raiz;
+# cada app (backend/, frontend/) gerencia seu próprio node_modules e lockfile.
+/node_modules/
+/package-lock.json
+
+# Logs e artefatos genéricos da raiz
+*.log
+.DS_Store

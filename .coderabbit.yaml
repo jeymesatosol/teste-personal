@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit — configuração do Personal Sound.
+# Documenta-se em: https://docs.coderabbit.ai/reference/yaml-template
+# Alinhado a CONTRIBUTING.md e aos subagentes em .claude/agents/.
+
+language: pt-BR
+tone_instructions: >
+  Responda sempre em português do Brasil, tom técnico, direto e objetivo.
+  Cite sempre que possível o RF/RN/RNF/CA do DRP, ou a seção do DAT, ao apontar
+  problemas. Trate o Personal Sound dentro dos limites do DVP-E — sem sugerir
+  feature fora do escopo MVP (Won't Have).
+
+early_access: false
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai resumo"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+
+  # Ignorar arquivos gerados / lockfiles / build / segredos
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/.angular/**"
+    - "!**/coverage/**"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/playwright-report/**"
+    - "!**/test-results/**"
+    - "!docker/proxy/certs/**"
+
+  # Instruções específicas por área do monorepo
+  path_instructions:
+    - path: "backend/**"
+      instructions: >
+        Backend é NestJS sobre Node.js LTS, TypeScript strict, Clean Architecture
+        lite (Domain → Application → Infrastructure → Presentation), DAT §4.2.
+        REGRAS DE NEGÓCIO CRÍTICAS (RN002, RN003, RN006, RN014) DEVEM viver no
+        Domain + banco — NÃO aceitar lógica crítica apenas em controller.
+        Exigir validação server-side em todos os DTOs (class-validator + ValidationPipe).
+        Apontar quando faltar log estruturado em login, upload, falha de processamento,
+        confirmação, publicação ou mudança no player (DAT §10.1).
+        Sinalizar string de conexão ou segredo hardcoded (DAT §9.3) — usar env vars.
+        Jobs BullMQ devem ser idempotentes e independentes da sessão do usuário (DAT §4.4).
+
+    - path: "backend/**/domain/**"
+      instructions: >
+        Camada Domain — ZERO dependência externa. Apontar import de NestJS,
+        ORM, BullMQ ou qualquer lib de infraestrutura como erro de arquitetura.
+        A máquina de estados da música (uploaded → queued → processing → failed →
+        processed → confirmed → archived) tem transições controladas no domínio
+        (RN002, RN003). Apenas `confirmed` é elegível para playlist (RN003, CA003).
+
+    - path: "frontend/**"
+      instructions: >
+        Frontend é Angular (linha 20+), standalone components, Signals, control
+        flow nativo (@if/@for/@switch), DI via inject(), Reactive Forms tipados.
+        FRONTEND NUNCA é única defesa de regra de negócio (DAT §4.4) — validações
+        existem para UX, mas erros 4xx/409 do backend devem ser tratados explicitamente.
+        Apontar uso de any, NgModules desnecessários, subscribe manual sem unsubscribe
+        (prefira signals/async pipe), URL hardcoded, ausência de loading/empty/error,
+        falta de label/aria-label e contraste insuficiente (RNF001/RNF002).
+
+    - path: "frontend/**/*.spec.ts"
+      instructions: >
+        Testes Vitest + utilitários de teste do Angular. Não testar implementação
+        interna — testar comportamento via queries semânticas. Não usar timeout
+        cego — preferir asserções determinísticas.
+
+    - path: "docker/**"
+      instructions: >
+        Reverse proxy nginx + init do Postgres. Verificar headers de segurança
+        (HSTS, X-Frame-Options), TLS 1.2+, redirect HTTP→HTTPS e healthcheck.
+        O init.sql não deve criar role com senha hardcoded real.
+
+    - path: "docker-compose*.yml"
+      instructions: >
+        Compose multi-ambiente (dev/hom/prod). Verificar isolamento de rede
+        (DB e Redis em rede internal), ausência de porta exposta de DB/Redis em
+        prod, healthcheck + depends_on:condition, segredos via env vars (DAT §9.3),
+        restart policy adequada por ambiente.
+
+    - path: "**/Dockerfile*"
+      instructions: >
+        Multi-stage obrigatório, USER não-root no estágio final, HEALTHCHECK no
+        runtime, .dockerignore consistente. Sem segredo em ARG/ENV.
+
+    - path: ".github/workflows/**"
+      instructions: >
+        Validar que jobs têm timeout, permissions mínimas e actions com major
+        pinada (@v4). Cancelar runs antigos com concurrency. Segredos sempre via
+        secrets.* (não hardcoded).
+
+    - path: "docs/**"
+      instructions: >
+        Documentação de produto (DVP-E, DRP, DAT). Review LIGHTWEIGHT — focar em
+        consistência terminológica (RF, RN, RNF, CA, UC, RAT), aderência ao
+        histórico de versões e impacto cruzado entre documentos.
+
+    - path: ".claude/agents/**"
+      instructions: >
+        Definições de subagentes do Claude Code. Review LIGHTWEIGHT — verificar
+        consistência entre frontmatter (name, description, tools, model) e
+        instruções, e alinhamento com os outros agentes do time.
+
+    - path: "**/*.md"
+      instructions: >
+        Markdown — checar links quebrados, headings hierárquicos, code blocks com
+        linguagem declarada, e que afirmações sobre o produto coincidam com docs/.
+
+  tools:
+    eslint:
+      enabled: true
+    markdownlint:
+      enabled: true
+    hadolint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    semgrep:
+      enabled: true
+    languagetool:
+      enabled: true
+      enabled_only: false
+      level: default
+      enabled_rules:
+        - SENTENCE_FRAGMENT
+      disabled_rules:
+        - WHITESPACE_RULE
+      enabled_categories:
+        - STYLE
+      disabled_categories: []
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  pull_requests:
+    scope: auto

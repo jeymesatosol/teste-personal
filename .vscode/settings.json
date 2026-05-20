@@ -1,0 +1,28 @@
+{
+  // Format on save com Prettier (front Angular e back NestJS — ambos TypeScript)
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never"
+  },
+
+  // ESLint flat config — frontend e backend têm config própria
+  "eslint.useFlatConfig": true,
+  "eslint.workingDirectories": [{ "pattern": "./frontend" }, { "pattern": "./backend" }],
+  "eslint.validate": ["javascript", "typescript", "html"],
+
+  // Files
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.angular": true,
+    "**/coverage": true
+  },
+
+  // CSpell
+  "cSpell.enableFiletypes": ["typescript", "javascript", "html", "yaml", "dockerfile"]
+}
