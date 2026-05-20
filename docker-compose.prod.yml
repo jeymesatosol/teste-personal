@@ -1,0 +1,77 @@
+# docker-compose.prod.yml — produção (DAT §9.1).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Características:
+#   - restart: always (RNF005 — disponibilidade)
+#   - DB e Redis sem porta exposta (acesso só pela rede interna)
+#   - Limites de recursos
+#   - Backup volume montado e logs em volume persistente
+
+services:
+  postgres:
+    restart: always
+    # Em produção o DB NÃO expõe porta — acesso apenas via rede interna do compose.
+    # Se precisar admin, use: docker exec -it personal-sound-postgres psql ...
+    ports: !reset []
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./docker/postgres/backups:/backups
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+
+  redis:
+    restart: always
+    # Em produção o Redis NÃO expõe porta — acesso apenas via rede interna.
+    ports: !reset []
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+
+  backend:
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: warn
+    volumes:
+      - backend_logs:/app/logs
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+
+  frontend:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+
+  proxy:
+    restart: always
+    environment:
+      NGINX_ENV: production
+    volumes:
+      - ./docker/proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/proxy/certs:/etc/nginx/certs:ro
+      - proxy_logs:/var/log/nginx
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+
+volumes:
+  backend_logs:
+  proxy_logs:

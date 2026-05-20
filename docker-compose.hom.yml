@@ -1,0 +1,48 @@
+# docker-compose.hom.yml — homologação (DAT §9.1).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.hom.yml up -d
+# Características:
+#   - Imagens production-grade
+#   - Proxy nginx com TLS (cert auto-assinado em hom)
+#   - DB e Redis acessíveis apenas no localhost do host (debug do time)
+#   - Logs persistidos para investigação
+
+services:
+  postgres:
+    # Em hom, expor o DB SOMENTE no localhost do host (debug do time)
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./docker/postgres/backups:/backups
+
+  redis:
+    # Em hom, expor o Redis SOMENTE no localhost do host
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+
+  backend:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: staging
+      LOG_LEVEL: info
+    volumes:
+      - backend_logs:/app/logs
+
+  proxy:
+    environment:
+      NGINX_ENV: homolog
+    ports:
+      - '${PROXY_HTTP_PORT:-80}:80'
+    volumes:
+      - ./docker/proxy/nginx.hom.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/proxy/certs:/etc/nginx/certs:ro
+      - proxy_logs:/var/log/nginx
+
+volumes:
+  backend_logs:
+  proxy_logs:

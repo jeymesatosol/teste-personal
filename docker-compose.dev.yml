@@ -1,0 +1,62 @@
+# docker-compose.dev.yml — desenvolvimento local.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Características:
+#   - Bind mount do código (hot reload em backend e frontend)
+#   - Sem proxy/TLS (acesso direto às portas)
+#   - DB na 5432 e Redis na 6379 expostos no host (DBeaver/psql/redis-cli)
+
+services:
+  postgres:
+    networks:
+      - internal
+      - public
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+
+  redis:
+    networks:
+      - internal
+      - public
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CHOKIDAR_USEPOLLING: '1'
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
+    ports:
+      - '${BACKEND_PORT:-3000}:3000'
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      # O dev server do Angular serve na 4200 e faz proxy de /api para o backend
+      # (ver frontend/proxy.conf.json). Mantemos sem URL absoluta para evitar CORS.
+      CHOKIDAR_USEPOLLING: '1'
+    ports:
+      - '${FRONTEND_PORT:-4200}:4200'
+
+  # Sem proxy em dev — acesso direto às portas dos serviços
+  proxy:
+    profiles: ['never']
+
+volumes:
+  backend_node_modules:
+  frontend_node_modules:
