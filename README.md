@@ -160,7 +160,7 @@ Para limpar tudo (containers, volumes e redes) use `make clean` ou
 
 ---
 
-## Contribuição
+## Como Contribuir
 
 Antes de abrir um PR, leia o [CONTRIBUTING.md](./CONTRIBUTING.md): estratégia de
 branch, Conventional Commits, processo de revisão e gates de merge.
