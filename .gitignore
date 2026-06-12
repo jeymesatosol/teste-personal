@@ -15,3 +15,9 @@ docker/postgres/backups/
 # Logs e artefatos genéricos da raiz
 *.log
 .DS_Store
+
+# Credenciais locais do import Trello (NUNCA commitar)
+figma-export/.env
+
+# Pasta local de testes manuais com MP3s e relatórios (não versionar)
+/teste/

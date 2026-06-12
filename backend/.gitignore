@@ -26,3 +26,9 @@ npm-debug.log*
 
 # sistema operacional
 .DS_Store
+
+# Prisma Client gerado (regenerado via prisma generate)
+/src/infrastructure/prisma/generated
+
+# Arquivos de áudio gravados em runtime (STORAGE_DRIVER=local)
+/storage/
