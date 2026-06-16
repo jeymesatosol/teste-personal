@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
+import { adminRoutes } from './features/admin/layout/admin.routes';
 
 export const routes: Routes = [
+  ...adminRoutes,
   {
     path: '',
-    loadComponent: () =>
-      import('./features/admin/analyzer/analyzer-page').then((m) => m.AnalyzerPage),
+    redirectTo: 'admin',
+    pathMatch: 'full',
   },
 ];

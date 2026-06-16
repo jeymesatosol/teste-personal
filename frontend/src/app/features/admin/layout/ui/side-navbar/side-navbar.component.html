@@ -1,0 +1,43 @@
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="logo" aria-label="Personal Sound">
+      <app-onda-sonora class="logo-icon" />
+      <app-personal-sound class="logo-wordmark" />
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Menu principal">
+      @for (section of sections; track section.title) {
+        <section class="nav-section">
+          <h2 class="section-title">{{ section.title }}</h2>
+
+          <ul class="section-list">
+            @for (item of section.items; track item.route) {
+              <li>
+                <a
+                  class="nav-link"
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: item.exact }"
+                >
+                  <span class="menu-icon" aria-hidden="true">
+                    <img [src]="item.iconSrc" alt="" />
+                  </span>
+
+                  <span class="nav-label">{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </nav>
+  </div>
+
+  <div class="sidebar-profile" aria-label="Perfil">
+    <div class="profile-avatar" aria-hidden="true"></div>
+    <div class="profile-meta">
+      <div class="profile-name">{{ profile.name }}</div>
+      <div class="profile-email">{{ profile.email }}</div>
+    </div>
+  </div>
+</aside>
