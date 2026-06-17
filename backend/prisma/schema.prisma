@@ -1,0 +1,379 @@
+// Schema do Personal Sound (DAT §5). Binários (áudio/logo) vivem no object
+// storage — aqui guardamos apenas a referência (chave). Estados críticos da
+// música são controlados no domínio (RN002/RN003); o enum é a última linha.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/infrastructure/prisma/generated"
+  moduleFormat        = "cjs"
+  runtime             = "nodejs"
+  // Imports sem extensão: compatível com tsc (nodenext/CJS), ts-node e ts-jest.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum PapelUsuario {
+  admin
+  operador
+}
+
+/// Ciclo de vida da música (DAT §6.2). Só `confirmed` é elegível p/ playlist (RN003).
+enum StatusMusica {
+  uploaded
+  queued
+  processing
+  failed
+  processed
+  confirmed
+  archived
+}
+
+enum StatusUpload {
+  queued
+  processing
+  processed
+  failed
+}
+
+enum StatusPlaylist {
+  rascunho
+  gerada
+  publicada
+  arquivada
+}
+
+enum TipoPlaylist {
+  regular
+  extra
+}
+
+enum StatusProgramacao {
+  rascunho
+  gerada
+  publicada
+  arquivada
+}
+
+enum EstadoPlayer {
+  tocando
+  pausado
+  parado
+}
+
+enum StatusPlano {
+  trial
+  ativo
+  inadimplente
+  cancelado
+}
+
+// ---------- Acesso ----------
+
+model Usuario {
+  id           String       @id @default(uuid())
+  nome         String
+  email        String       @unique
+  senhaHash    String
+  papel        PapelUsuario @default(operador)
+  ativo        Boolean      @default(true)
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+
+  uploads UploadProcess[]
+  logs    LogAtividade[]
+}
+
+// ---------- Cliente e contexto ----------
+
+model Cliente {
+  id           String   @id @default(uuid())
+  nomeFantasia String
+  segmento     String
+  email        String?
+  telefone     String?
+  logoChave    String? // chave no object storage (RF004)
+  observacoes  String? // observações operacionais (RF035)
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  perfilMusical PerfilMusical?
+  horarios      HorarioFuncionamento[]
+  plano         Plano?
+  playlists     Playlist[]
+  programacoes  ProgramacaoSemanal[]
+  execucao      Execucao?
+  logs          LogAtividade[]
+
+  @@index([ativo])
+}
+
+model PerfilMusical {
+  id                String   @id @default(uuid())
+  clienteId         String   @unique
+  descricaoBriefing String
+  estilo            String?
+  contextoUso       String?
+  restricoes        String?
+  notasStorytelling String?
+  criadoEm          DateTime @default(now())
+  atualizadoEm      DateTime @updatedAt
+
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+/// Janela de funcionamento por dia (RF032/RN012). diaSemana: 0=domingo..6=sábado.
+/// abreMin/fechaMin: minutos desde 00:00.
+model HorarioFuncionamento {
+  id        String @id @default(uuid())
+  clienteId String
+  diaSemana Int
+  abreMin   Int
+  fechaMin  Int
+
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@unique([clienteId, diaSemana])
+  @@index([clienteId])
+}
+
+model Plano {
+  id              String      @id @default(uuid())
+  clienteId       String      @unique
+  nome            String
+  status          StatusPlano @default(trial)
+  valorCentavos   Int         @default(0)
+  proximaCobranca DateTime?
+  criadoEm        DateTime    @default(now())
+  atualizadoEm    DateTime    @updatedAt
+
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Catálogo musical ----------
+
+model Musica {
+  id                   String       @id @default(uuid())
+  titulo               String
+  artista              String?
+  formatoOriginal      String
+  chaveArquivoOriginal String       @unique // referência ao storage (DAT §4.4)
+  chaveArquivoStream   String? // derivado transcodificado p/ streaming (mixagem)
+  status               StatusMusica @default(uploaded)
+  tomEmocional         String? // confirmado manualmente (RN005)
+
+  // Metadados técnicos (RF008) — extraídos quando possível, editáveis (RT3).
+  durationSec Float?
+  bpm         Float?
+  keyNote     String?
+  scale       String?
+  keyLabel    String?
+  keyStrength Float?
+  camelot     String?
+  energy      Float? // 0–100
+  lufs        Float? // exposto ao player p/ ganho dinâmico no front
+
+  erroMensagem String? // causa explícita em caso de falha (RN013/CA010)
+  confirmadaEm DateTime?
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  tags          MusicaTag[]
+  uploadProcess UploadProcess?
+  playlistItens PlaylistItem[]
+  slots         SlotMusica[]
+  execucoes     Execucao[]
+  logs          LogAtividade[]
+
+  @@index([status])
+  @@index([titulo])
+  @@index([artista])
+}
+
+model Tag {
+  id      String      @id @default(uuid())
+  nome    String      @unique // armazenada em minúsculo; reutilizável (RN004)
+  criadoEm DateTime   @default(now())
+  musicas MusicaTag[]
+}
+
+model MusicaTag {
+  musicaId String
+  tagId    String
+  musica   Musica @relation(fields: [musicaId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([musicaId, tagId])
+  @@index([tagId])
+}
+
+/// Rastreia a passagem do upload pela fila (RF006/RF007). O estado-fonte da
+/// música é Musica.status; aqui ficam tentativas e histórico de erro.
+model UploadProcess {
+  id           String       @id @default(uuid())
+  musicaId     String       @unique
+  usuarioId    String?
+  nomeArquivo  String
+  tamanhoBytes Int
+  status       StatusUpload @default(queued)
+  tentativas   Int          @default(0)
+  ultimoErro   String?
+  jobId        String?
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+
+  musica  Musica   @relation(fields: [musicaId], references: [id], onDelete: Cascade)
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+// ---------- Playlists ----------
+
+model Playlist {
+  id           String         @id @default(uuid())
+  clienteId    String
+  nome         String
+  tipo         TipoPlaylist   @default(regular)
+  status       StatusPlaylist @default(rascunho)
+  versao       Int            @default(1)
+  observacoes  String?
+  publicadaEm  DateTime?
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @updatedAt
+
+  cliente Cliente        @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  itens   PlaylistItem[]
+
+  @@index([clienteId, status])
+}
+
+model PlaylistItem {
+  id         String @id @default(uuid())
+  playlistId String
+  musicaId   String
+  ordem      Int
+
+  playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  musica   Musica   @relation(fields: [musicaId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, ordem])
+  @@index([musicaId])
+}
+
+// ---------- Programação semanal (versionada — RN014/RAT03) ----------
+
+model ProgramacaoSemanal {
+  id            String   @id @default(uuid())
+  clienteId     String
+  semana        DateTime @db.Date // segunda-feira de referência
+  versaoAtivaId String?  @unique
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+
+  cliente     Cliente             @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  versoes     ProgramacaoVersao[] @relation("ProgramacaoVersoes")
+  versaoAtiva ProgramacaoVersao?  @relation("VersaoAtiva", fields: [versaoAtivaId], references: [id], onDelete: SetNull)
+
+  @@unique([clienteId, semana])
+}
+
+model ProgramacaoVersao {
+  id            String            @id @default(uuid())
+  programacaoId String
+  numero        Int
+  status        StatusProgramacao @default(gerada)
+  geradaEm      DateTime          @default(now())
+  publicadaEm   DateTime?
+
+  programacao ProgramacaoSemanal  @relation("ProgramacaoVersoes", fields: [programacaoId], references: [id], onDelete: Cascade)
+  ativaDe     ProgramacaoSemanal? @relation("VersaoAtiva")
+  dias        DiaProgramado[]
+  execucoes   Execucao[]
+
+  @@unique([programacaoId, numero])
+  @@index([status])
+}
+
+model DiaProgramado {
+  id        String @id @default(uuid())
+  versaoId  String
+  diaSemana Int // 0=domingo..6=sábado
+
+  versao  ProgramacaoVersao @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  janelas JanelaHoraria[]
+
+  @@unique([versaoId, diaSemana])
+}
+
+/// Bloco horário do dia (RF015): almoço, tarde, jantar, noite.
+model JanelaHoraria {
+  id        String @id @default(uuid())
+  diaId     String
+  nome      String
+  inicioMin Int
+  fimMin    Int
+
+  dia   DiaProgramado @relation(fields: [diaId], references: [id], onDelete: Cascade)
+  slots SlotMusica[]
+
+  @@index([diaId])
+}
+
+model SlotMusica {
+  id       String @id @default(uuid())
+  janelaId String
+  musicaId String
+  ordem    Int
+
+  janela JanelaHoraria @relation(fields: [janelaId], references: [id], onDelete: Cascade)
+  musica Musica        @relation(fields: [musicaId], references: [id], onDelete: Restrict)
+
+  @@unique([janelaId, ordem])
+  @@index([musicaId])
+}
+
+// ---------- Execução / Player ----------
+
+model Execucao {
+  id                  String       @id @default(uuid())
+  clienteId           String       @unique
+  musicaAtualId       String?
+  versaoProgramacaoId String?
+  playlistExtraId     String?
+  estado              EstadoPlayer @default(parado)
+  mutado              Boolean      @default(false)
+  posicaoSeg          Float        @default(0)
+  iniciadoEm          DateTime?
+  atualizadoEm        DateTime     @updatedAt
+
+  cliente           Cliente            @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  musicaAtual       Musica?            @relation(fields: [musicaAtualId], references: [id], onDelete: SetNull)
+  versaoProgramacao ProgramacaoVersao? @relation(fields: [versaoProgramacaoId], references: [id], onDelete: SetNull)
+
+  @@index([clienteId])
+}
+
+// ---------- Auditoria (append-only — DAT §5.1) ----------
+
+model LogAtividade {
+  id         String   @id @default(uuid())
+  tipoEvento String
+  usuarioId  String?
+  clienteId  String?
+  musicaId   String?
+  payload    Json?
+  criadoEm   DateTime @default(now())
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  cliente Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  musica  Musica?  @relation(fields: [musicaId], references: [id], onDelete: SetNull)
+
+  @@index([tipoEvento, criadoEm])
+  @@index([clienteId, criadoEm])
+}
