@@ -23,7 +23,7 @@ export class SideNavbarComponent {
         { label: 'Home', route: '/admin/dashboard', iconSrc: 'assets/icons/home.svg', exact: true },
         {
           label: 'Clientes',
-          route: '/admin/clientes',
+          route: '/admin/clients',
           iconSrc: 'assets/icons/clientes.svg',
           exact: false,
         },
@@ -45,8 +45,8 @@ export class SideNavbarComponent {
       title: 'Catalogo',
       items: [
         {
-          label: 'Biblioteca',
-          route: '/admin/biblioteca',
+          label: 'Library',
+          route: '/admin/library',
           iconSrc: 'assets/icons/biblioteca.svg',
           exact: false,
         },
@@ -62,15 +62,9 @@ export class SideNavbarComponent {
       title: 'Financeiro',
       items: [
         {
-          label: 'Planos',
-          route: '/admin/planos',
+          label: 'Plans',
+          route: '/admin/plans',
           iconSrc: 'assets/icons/planos.svg',
-          exact: false,
-        },
-        {
-          label: 'Upload',
-          route: '/admin/financeiro/upload',
-          iconSrc: 'assets/icons/upload.svg',
           exact: false,
         },
       ],

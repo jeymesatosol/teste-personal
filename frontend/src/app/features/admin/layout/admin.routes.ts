@@ -9,7 +9,31 @@ export const adminRoutes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        loadComponent: () => import('../analyzer/analyzer-page').then((m) => m.AnalyzerPage),
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'clients',
+        loadComponent: () => import('./pages/clients/clients').then((m) => m.ClientsPage),
+      },
+      {
+        path: 'playlists',
+        loadComponent: () => import('./pages/playlists/playlists').then((m) => m.PlaylistsPage),
+      },
+      {
+        path: 'podcast',
+        loadComponent: () => import('./pages/podcast/podcast').then((m) => m.PodcastPage),
+      },
+      {
+        path: 'library',
+        loadComponent: () => import('./pages/library/library').then((m) => m.LibraryPage),
+      },
+      {
+        path: 'upload',
+        loadComponent: () => import('./pages/upload/upload').then((m) => m.UploadPage),
+      },
+      {
+        path: 'plans',
+        loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage),
       },
     ],
   },
