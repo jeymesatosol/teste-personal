@@ -8,7 +8,7 @@ import { TopBarComponent } from '../../ui/top-bar/top-bar.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SideNavbarComponent, TopBarComponent],
   template: `
-    <div class="flex h-screen bg-[var(--ps-bg)]">
+    <div class="flex h-screen bg-[#1F1F1F]">
       <app-side-navbar />
       <div class="flex flex-1 flex-col overflow-hidden">
         <app-top-bar />

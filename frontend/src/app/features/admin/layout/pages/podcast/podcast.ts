@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'app-podcast',
+  selector: 'app-playlists',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
   templateUrl: './podcast.html',
   styleUrl: './podcast.css',
