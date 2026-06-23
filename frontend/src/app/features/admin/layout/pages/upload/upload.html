@@ -1,11 +1,50 @@
-<section class ="upload-container">
+<section class="upload-container">
   <section class="upload-dropzone">
     <p>upload works!</p>
   </section>
-  <section class ="upload-queue">
-    <p>Fila de Upload</p>
-    <section class="upload-queue-details">
-      <p>1 arquivo em fila de upload- Deve atualizar conforme os intens da lista</p>
+  <section class="upload-queue-header">
+    <section class="upload-queue">
+      <p>Fila de Upload</p>
+      <section class="upload-queue-details">
+        <p>1 arquivo em fila de upload- Deve atualizar conforme os intens da lista</p>
+      </section>
+    </section>
+    <section class="upload-actions">
+      <section class="upload-action-button">
+        <button>Limpar concluídos</button>
+      </section>
+      <section class="upload-action-button">
+        <button>Pausar fila</button>
+      </section>
     </section>
   </section>
+
+  <section class="upload-lots-list">
+
+    @for (lot of lots(); track lot.id) {
+<section class="upload-lot">
+
+  <button
+    type="button"
+    class="upload-lot-header"
+    (click)="toggleLot(lot.id)"
+  >
+    <h3>{{ lot.name }}</h3>
+
+    <span>
+      {{ lot.expanded ? '▼' : '►' }}
+    </span>
+  </button>
+
+  @if (lot.expanded) {
+    <section class="upload-lot-content">
+      Conteúdo do lote
+    </section>
+  }
+
+</section>
+    }
+
+</section>
+
 </section>

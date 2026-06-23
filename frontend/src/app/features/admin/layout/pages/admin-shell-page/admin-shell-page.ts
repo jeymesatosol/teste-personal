@@ -12,7 +12,7 @@ import { TopBarComponent } from '../../ui/top-bar/top-bar.component';
       <app-side-navbar />
       <div class="flex flex-1 flex-col overflow-hidden">
         <app-top-bar />
-        <main class="flex-1 overflow-auto p-6">
+        <main class="flex-1 overflow-auto p-0">
           <router-outlet />
         </main>
       </div>
