@@ -20,31 +20,24 @@
   </section>
 
   <section class="upload-lots-list">
-
     @for (lot of lots(); track lot.id) {
-<section class="upload-lot">
+      <section class="upload-lot">
+        <span class="upload-lot-icon" aria-hidden="true">
+          <img src="assets/icons/lot-icon.svg" alt="" />
+        </span>
+        <section class="upload-lot-body">
+          <button type="button" class="upload-lot-header" (click)="toggleLot(lot.id)">
+            <section class="upload-lot-title">{{ lot.name }}</section>
+            <span>
+              {{ lot.expanded ? '▼' : '►' }}
+            </span>
+          </button>
 
-  <button
-    type="button"
-    class="upload-lot-header"
-    (click)="toggleLot(lot.id)"
-  >
-    <h3>{{ lot.name }}</h3>
-
-    <span>
-      {{ lot.expanded ? '▼' : '►' }}
-    </span>
-  </button>
-
-  @if (lot.expanded) {
-    <section class="upload-lot-content">
-      Conteúdo do lote
-    </section>
-  }
-
-</section>
+          @if (lot.expanded) {
+            <section class="upload-lot-content">Conteúdo do lote</section>
+          }
+        </section>
+      </section>
     }
-
-</section>
-
+  </section>
 </section>
