@@ -111,6 +111,7 @@
   border: 2px solid #252525;
   background: #131313;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .upload-lot-icon {
@@ -128,7 +129,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  cursor: pointer;
   border-radius: 10px;
   flex: 1 0 0;
 }
@@ -155,3 +155,15 @@
 .upload-lot-content {
   border-top: 1px solid #252525;
 }
+
+.upload-lot-chevron {
+  width: 16px;
+  height: 16px;
+  color: #6E6E73;
+  transition: transform 0.2s ease;
+}
+
+.upload-lot-chevron.open {
+  transform: rotate(180deg);
+}
+

@@ -1,15 +1,20 @@
 import { ChangeDetectionStrategy, Component,signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule, ChevronUp, ChevronDown } from 'lucide-angular';
 
 @Component({
   selector: 'app-playlists',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideAngularModule],
   templateUrl: './upload.html',
   styleUrl: './upload.css',
 })
+
 export class UploadPage {
+  readonly ChevronUp = ChevronUp;
+  readonly ChevronDown = ChevronDown;
+
   lots = signal([
   {
     id: 1,
