@@ -27,19 +27,44 @@
       (click)="toggleLot(lot.id)"
       [attr.aria-expanded]="lot.expanded"
     >
-      <span class="upload-lot-icon" aria-hidden="true">
-        <img src="assets/icons/lot-icon.svg" alt="" />
-      </span>
+      @if (lot.progress == 100) {
+        <span class="upload-lot-icon-concluded" aria-hidden="true">
+          <img src="assets/icons/lot-concluded-icon.svg" alt="" />
+        </span>
+      }@else {
+        <span class="upload-lot-icon-progress" aria-hidden="true">
+          <img src="assets/icons/lot-icon.svg" alt="" />
+        </span>
+      }
       <section class="upload-lot-body">
         <section class="upload-lot-header">
           <section class="upload-lot-title">
             {{ lot.name }}
           </section>
+          @if (lot.progress == 100) {
+            <span class="upload-lot-progress-concluded">● Concluído</span>
+          }@else {
+            <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
+          }
         </section>
         <section class="upload-lot-content">
           Conteúdo do lote sempre visível
         </section>
 
+        @if (lot.progress < 100) {
+          <div
+            class="upload-lot-progress-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="lot.progress"
+          >
+            <div
+              class="upload-lot-progress-fill"
+              [style.width.%]="lot.progress"
+            ></div>
+          </div>
+        }
       </section>
             <lucide-icon
               class="upload-lot-chevron"

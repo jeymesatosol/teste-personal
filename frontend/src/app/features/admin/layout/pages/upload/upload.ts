@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component,signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule, ChevronUp, ChevronDown } from 'lucide-angular';
 
@@ -16,31 +16,32 @@ export class UploadPage {
   readonly ChevronDown = ChevronDown;
 
   lots = signal([
-  {
-    id: 1,
-    name: 'Lote Mercadão — tarde',
-    expanded: true,
-  },
-  {
-    id: 2,
-    name: 'Lote Manhã Bakery',
-    expanded: false,
-  },
-  {
-    id: 3,
-    name: 'Lote Solúvel',
-    expanded: false,
-  },
-]);
+    {
+      id: 1,
+      name: 'Lote Mercadão — tarde',
+      expanded: true,
+      progress: 60,
+    },
+    {
+      id: 2,
+      name: 'Lote Manhã Bakery',
+      expanded: false,
+      progress: 100,
+    },
+    {
+      id: 3,
+      name: 'Lote Solúvel',
+      expanded: false,
+      progress: 100,
+    },
+  ]);
 
-toggleLot(id: number) {
-  this.lots.update(lots =>
-    lots.map(lot =>
-      lot.id === id
-        ? { ...lot, expanded: !lot.expanded }
-        : lot
-    )
-  );
-}
+  toggleLot(id: number) {
+    this.lots.update((lots) =>
+      lots.map((lot) =>
+        lot.id === id ? { ...lot, expanded: !lot.expanded } : lot,
+      ),
+    );
+  }
 
 }
