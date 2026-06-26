@@ -7,8 +7,7 @@
   max-width: 1300px;
   height: 891px;
   border-radius: 12px;
-  border: 2px dashed #252525;
-  padding: 20px;
+  padding-inline: 20px;
 }
 
 .upload-dropzone {
@@ -34,6 +33,40 @@
   border-radius: 12px;
   background: rgba(124, 58, 237, 0.1);
 }
+
+.upload-dropzone-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.upload-lot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border-radius: 10px;
+  flex: 1 0 0;
+}
+
+.upload-lot-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+}
+
+.upload-title {
+  color: #FFF;
+  font-family: Inter;
+  align-self: stretch;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 21px; /* 150% */
+}
+
 
 .upload-queue-header {
   display: flex;
@@ -134,31 +167,6 @@
   background: rgba(22, 163, 74, 0.10);
 }
 
-.upload-lot-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  border-radius: 10px;
-  flex: 1 0 0;
-}
-
-.upload-lot-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  align-self: stretch;
-}
-
-.upload-lot-title {
-  color: #FFF;
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 21px; /* 150% */
-}
-
 .upload-lot-progress {
   display: flex;
   flex-direction: column;
@@ -191,7 +199,7 @@
   white-space: nowrap;
 }
 
-.upload-lot-content {
+.upload-content {
   color: #9F9F9F;
   font-family: Inter;
   font-size: 12px;

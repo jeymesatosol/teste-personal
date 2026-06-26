@@ -1,25 +1,36 @@
-<section class="upload-container">
-  <section class="upload-dropzone">
-    <p>upload works!</p>
-  </section>
-  <section class="upload-queue-header">
-    <section class="upload-queue">
-      <p>Fila de Upload</p>
-      <section class="upload-queue-details">
-        <p>1 arquivo em fila de upload- Deve atualizar conforme os intens da lista</p>
-      </section>
-    </section>
-    <section class="upload-actions">
-      <section class="upload-action-button">
-        <button>Limpar concluídos</button>
-      </section>
-      <section class="upload-action-button">
-        <button>Pausar fila</button>
-      </section>
-    </section>
-  </section>
+<div class="upload-container">
+  <div class="upload-dropzone">
+    <span class="upload-icon-container">
+      <img src="assets/icons/upload-icon.svg" alt="" />
+    </span>
+    <div class="upload-dropzone-body">
+      <div class="upload-title">
+        Arraste seus Arquivos aqui ou
+      </div>
+      <div class="upload-content">
+        MP3, WAV, FLAC, AAC · Máx. 100 MB por arquivo
+      </div>
+    </div>
 
-  <section class="upload-lots-list">
+  </div>
+  <div class="upload-queue-header">
+    <div class="upload-queue">
+      <p>Fila de Upload</p>
+      <div class="upload-queue-details">
+        <p>1 arquivo em fila de upload- Deve atualizar conforme os intens da lista</p>
+      </div>
+    </div>
+    <div class="upload-actions">
+      <div class="upload-action-button">
+        <button>Limpar concluídos</button>
+      </div>
+      <div class="upload-action-button">
+        <button>Pausar fila</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-lots-list">
   @for (lot of lots(); track lot.id) {
     <button
       type="button"
@@ -27,7 +38,7 @@
       (click)="toggleLot(lot.id)"
       [attr.aria-expanded]="lot.expanded"
     >
-      @if (lot.progress == 100) {
+      @if (lot.progress === 100) {
         <span class="upload-lot-icon-concluded" aria-hidden="true">
           <img src="assets/icons/lot-concluded-icon.svg" alt="" />
         </span>
@@ -36,20 +47,20 @@
           <img src="assets/icons/lot-icon.svg" alt="" />
         </span>
       }
-      <section class="upload-lot-body">
-        <section class="upload-lot-header">
-          <section class="upload-lot-title">
+      <div class="upload-lot-body">
+        <div class="upload-lot-header">
+          <div class="upload-title">
             {{ lot.name }}
-          </section>
-          @if (lot.progress == 100) {
+          </div>
+          @if (lot.progress === 100) {
             <span class="upload-lot-progress-concluded">● Concluído</span>
           }@else {
             <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
           }
-        </section>
-        <section class="upload-lot-content">
+        </div>
+        <div class="upload-content">
           Conteúdo do lote sempre visível
-        </section>
+        </div>
 
         @if (lot.progress < 100) {
           <div
@@ -65,7 +76,7 @@
             ></div>
           </div>
         }
-      </section>
+      </div>
             <lucide-icon
               class="upload-lot-chevron"
               [img]="ChevronDown"
@@ -73,5 +84,5 @@
             </lucide-icon>
     </button>
   }
-</section>
-</section>
+</div>
+</div>
