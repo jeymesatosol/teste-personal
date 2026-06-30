@@ -1,43 +1,17 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
-
-import { AuthService } from './auth.service';
+import { API_BASE } from '../api';
+import { SessionService } from './auth.session';
 
 /**
- * Anexa o Bearer token a requisicoes `/api/*` quando houver token salvo.
+ * Anexa o Bearer mockado às chamadas da API. Como a autenticação está mockada,
+ * o token é sempre injetado — o backend (AUTH_MOCK) o aceita sem validar.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-  const isApiCall = req.url.startsWith('/api/') || req.url.startsWith('http://localhost:3000/api/');
-
-  if (!isApiCall) {
+  const isApi = req.url.startsWith(API_BASE) || req.url.includes('/api/');
+  if (!isApi) {
     return next(req);
   }
-
-  const token = auth.obterToken();
-  const request = token
-    ? req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-    : req;
-
-  return next(request).pipe(
-    catchError((error: unknown) => {
-      if (
-        error instanceof HttpErrorResponse &&
-        error.status === 401 &&
-        !req.url.endsWith('/api/auth/login')
-      ) {
-        auth.logout(false);
-        void router.navigate(['/login']);
-      }
-
-      return throwError(() => error);
-    }),
-  );
+  const session = inject(SessionService);
+  return next(req.clone({ setHeaders: { Authorization: `Bearer ${session.token()}` } }));
 };

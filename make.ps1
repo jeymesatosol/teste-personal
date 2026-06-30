@@ -1,3 +1,4 @@
+#!/usr/bin/env powershell.exe
 <#
 .SYNOPSIS
   Equivalente em PowerShell do Makefile do Personal Sound para devs no Windows.
@@ -36,13 +37,61 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$ComposeFiles = @('-f', 'docker-compose.yml', '-f', "docker-compose.$Env.yml")
-$EnvFileCandidate = ".env.$Env"
-$EnvFile = if (Test-Path $EnvFileCandidate) { $EnvFileCandidate } else { '.env' }
+$RepoRoot = $PSScriptRoot
+$ComposeFiles = @(
+    '-f', (Join-Path $RepoRoot 'docker-compose.yml'),
+    '-f', (Join-Path $RepoRoot "docker-compose.$Env.yml")
+)
+$EnvFileCandidate = Join-Path $RepoRoot ".env.$Env"
+$DefaultEnvFile = Join-Path $RepoRoot '.env'
+$EnvFile = if (Test-Path $EnvFileCandidate) { $EnvFileCandidate } else { $DefaultEnvFile }
 $ComposeEnvFile = if (Test-Path $EnvFile) { @('--env-file', $EnvFile) } else { @() }
 
+function Test-DockerCommand {
+    param([string[]]$DockerArgs)
+
+    # No Windows PowerShell 5, stderr de executaveis nativos pode virar um erro
+    # terminante quando ErrorActionPreference=Stop, mesmo com redirecionamento.
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'SilentlyContinue'
+        & docker @DockerArgs *> $null
+        return ($LASTEXITCODE -eq 0)
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+}
+
+function Assert-DockerAvailable {
+    param([switch]$RequireDaemon)
+
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        Write-Host "ERRO: o comando 'docker' nao foi encontrado." -ForegroundColor Red
+        Write-Host "Instale/inicie o Docker Desktop e confirme que 'docker compose version' funciona."
+        exit 1
+    }
+
+    if (-not (Test-DockerCommand @('compose', 'version'))) {
+        Write-Host "ERRO: o Docker Compose v2 nao esta disponivel." -ForegroundColor Red
+        Write-Host "Atualize o Docker Desktop e confirme que 'docker compose version' funciona."
+        exit 1
+    }
+
+    if ($RequireDaemon -and -not (Test-DockerCommand @('info'))) {
+        Write-Host "ERRO: nao foi possivel conectar ao Docker Engine." -ForegroundColor Red
+        Write-Host "Inicie o Docker Desktop, aguarde o Engine ficar pronto e tente novamente."
+        exit 1
+    }
+}
+
 function Invoke-Compose {
-    param([string[]]$ComposeArgs)
+    param(
+        [string[]]$ComposeArgs,
+        [switch]$SkipDaemonCheck
+    )
+
+    Assert-DockerAvailable -RequireDaemon:(-not $SkipDaemonCheck)
     & docker compose @ComposeFiles @ComposeEnvFile @ComposeArgs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
@@ -133,7 +182,7 @@ switch ($Target) {
     }
 
     'config' {
-        Invoke-Compose 'config', '--quiet'
+        Invoke-Compose -ComposeArgs @('config', '--quiet') -SkipDaemonCheck
         Write-Host "Composicao valida (Env=$Env)."
     }
 

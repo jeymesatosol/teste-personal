@@ -128,11 +128,11 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Depois, sempre rodando da raiz do repositório:
 
 ```powershell
-.\make.ps1 up                            # sobe ambiente dev em segundo plano
-.\make.ps1 logs -Env dev -Svc backend    # segue os logs do backend
-.\make.ps1 shell-db -Env dev             # abre psql no container do postgres
-.\make.ps1 smoke -Env hom                # smoke test pós-deploy
-.\make.ps1 down -Env dev                 # derruba mantendo volumes
+./make.ps1 up                            # sobe ambiente dev em segundo plano
+./make.ps1 logs -Env dev -Svc backend    # segue os logs do backend
+./make.ps1 shell-db -Env dev             # abre psql no container do postgres
+./make.ps1 smoke -Env hom                # smoke test pós-deploy
+./make.ps1 down -Env dev                 # derruba mantendo volumes
 ```
 
 Parâmetros aceitos: `-Env dev|hom|prod` (default `dev`) e `-Svc <serviço>` para
