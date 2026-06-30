@@ -1,44 +1,40 @@
 <div class="top-bar">
-
+  
   <div class="info-section">
     <div class="page-info">
       <h1>Dashboard</h1>
-
-      <span class="date">
-        {{ currentDateTime }}
-      </span>
+      <span class="date">{{ currentDateTime }}</span>
     </div>
   </div>
 
   <div class="profile-card">
-
-    <button class="icon-button">
-      <img src="assets/icons/theme.svg" alt="Tema">
+    <button type="button" class="icon-button" aria-label="Alternar tema">
+      <img src="assets/icons/theme.svg" alt="" />
     </button>
 
-    <button class="icon-button">
-      <img src="assets/icons/notification.svg" alt="Notificações">
+    <button type="button" class="icon-button" aria-label="Abrir notificações">
+      <img src="assets/icons/notification.svg" alt="" />
     </button>
 
-    <button class="icon-button">
-      <img src="assets/icons/configuration.svg" alt="Configurações">
+    <button type="button" class="icon-button" aria-label="Abrir configurações">
+      <img src="assets/icons/configuration.svg" alt="" />
     </button>
 
     <div class="profile-info">
 
       <div class="avatar">
-        <img src="assets/icons/juliano.webp" alt="Usuário">
+        <img src="assets/icons/juliano.webp" alt="" />
       </div>
 
       <div class="user-data">
-        <span class="user-name">Juliano Silva</span>
-        <span class="user-email">
-          email@userjuliano.com.br
-        </span>
+        <span class="user-name">{{ auth.usuario()?.nome ?? 'Juliano Silva' }}</span>
+        <span class="user-email">{{ auth.usuario()?.email ?? 'email@userjuliano.com.br' }}</span>
       </div>
 
     </div>
 
+    <!--DEFINIR DEPOIS
+    <button type="button" class="logout-button" (click)="auth.logout()">Sair</button>-->
   </div>
 
 </div>

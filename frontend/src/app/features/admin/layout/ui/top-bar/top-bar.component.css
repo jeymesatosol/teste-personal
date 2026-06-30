@@ -63,6 +63,9 @@
   transition: 0.2s ease;
   gap: 10px;
   padding: 13px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
 }
 
 .icon-button img {
@@ -114,4 +117,20 @@
 
   font-size: 11px;
   font-family: 'Inter', sans-serif;
+}
+
+.logout-button {
+  min-height: 36px;
+  margin-left: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(124, 58, 237, 0.14);
+  color: #c4b5fd;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: rgba(124, 58, 237, 0.24);
 }

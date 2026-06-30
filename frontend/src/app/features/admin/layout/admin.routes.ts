@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
+//import { authGuard } from '../../../core/auth/auth.guard'; DESABILITA A AUTENTENTICAÇÃO TEMPORARIALMENTE VOLTAR DEPOIS
 import { AdminShellPage } from './pages/admin-shell-page/admin-shell-page';
 
 export const adminRoutes: Routes = [
   {
     path: 'admin',
     component: AdminShellPage,
+    //canActivate: [authGuard],VOLTAR DEPOIS
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {

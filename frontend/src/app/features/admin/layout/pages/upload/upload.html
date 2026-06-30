@@ -1,18 +1,33 @@
 <div class="upload-container">
-  <div class="upload-dropzone">
+  <input
+    #arquivoInput
+    type="file"
+    class="upload-hidden-input"
+    accept=".mp3,.wav,.flac,.aac,.m4a,.ogg"
+    multiple
+    (change)="onSelecao(arquivoInput)"
+  />
+
+  <button
+    type="button"
+    class="upload-dropzone"
+    [class.upload-dropzone-dragging]="arrastando()"
+    (click)="arquivoInput.click()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
     <span class="upload-icon-container">
       <img src="assets/icons/upload-icon.svg" alt="" />
     </span>
     <div class="upload-dropzone-body">
       <div class="upload-title">
-        Arraste seus Arquivos aqui ou
+        Arraste seus arquivos aqui ou <span class="upload-cta">clique aqui para selecionar</span>
       </div>
-      <div class="upload-content">
-        MP3, WAV, FLAC, AAC · Máx. 100 MB por arquivo
-      </div>
+      <div class="upload-content">MP3, WAV, FLAC, AAC, M4A e OGG · Máx. 100 MB por arquivo</div>
     </div>
-
-  </div>
+  </button>
+  
   <div class="upload-queue-header">
     <div class="upload-queue">
       <p>Fila de Upload</p>
