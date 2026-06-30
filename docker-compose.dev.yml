@@ -29,10 +29,15 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # Carrega a config da aplicação (storage, JWT, admin seed, S3...) do .env da raiz.
+    env_file:
+      - .env
     environment:
       NODE_ENV: development
       PORT: 3000
       CHOKIDAR_USEPOLLING: '1'
+      # URL pública do storage local deve refletir a porta mapeada no host.
+      PUBLIC_BASE_URL: http://localhost:${BACKEND_PORT:-3000}
     volumes:
       - ./backend:/app
       - backend_node_modules:/app/node_modules
@@ -48,8 +53,10 @@ services:
       - frontend_node_modules:/app/node_modules
     environment:
       # O dev server do Angular serve na 4200 e faz proxy de /api para o backend
-      # (ver frontend/proxy.conf.json). Mantemos sem URL absoluta para evitar CORS.
+      # (ver frontend/proxy.conf.js). Mantemos sem URL absoluta para evitar CORS.
       CHOKIDAR_USEPOLLING: '1'
+      # Dentro da rede do compose o backend é alcançado pelo nome do serviço.
+      API_PROXY_TARGET: http://backend:3000
     ports:
       - '${FRONTEND_PORT:-4200}:4200'
 

@@ -43,6 +43,13 @@ export class EnvVars {
   @IsOptional()
   JWT_EXPIRES_IN = '1d';
 
+  // Autenticação mockada para desenvolvimento (DAT §7.2). Quando ligada, o
+  // JwtAuthGuard injeta um usuário admin sem exigir token. Ignorada em produção;
+  // desligável com AUTH_MOCK=false.
+  @IsString()
+  @IsOptional()
+  AUTH_MOCK?: string;
+
   @IsEnum(StorageDriver)
   @IsOptional()
   STORAGE_DRIVER: StorageDriver = StorageDriver.local;

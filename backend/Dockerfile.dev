@@ -17,7 +17,9 @@ RUN apk add --no-cache wget ffmpeg
 
 # Instalar dependências a partir dos manifests (cache de camada).
 # O código-fonte é montado via bind mount no compose.dev — não copiar aqui.
+# Exceção: o schema do Prisma é necessário pelo hook postinstall (`prisma generate`).
 COPY package.json package-lock.json ./
+COPY prisma ./prisma
 RUN npm ci
 
 EXPOSE 3000
