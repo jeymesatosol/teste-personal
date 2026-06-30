@@ -33,7 +33,9 @@ export class AudioAnalyzerService {
 
   async analyze(buffer: Buffer, fileName: string): Promise<AudioAnalysis> {
     const dir = await mkdtemp(join(tmpdir(), 'ps-analysis-'));
-    const input = join(dir, 'input.mp3');
+    // O ffmpeg/ffprobe detectam o formato pelo conteúdo, não pela extensão —
+    // o pipeline aceita mp3/wav/flac/aac/m4a/ogg (ver domain/music/formatos).
+    const input = join(dir, 'input');
     try {
       await writeFile(input, buffer);
 
