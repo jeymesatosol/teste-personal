@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 
 import { AuthService } from '../../../../../core/auth/auth.service';
 
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-top-bar',
   standalone: true,
@@ -10,6 +12,20 @@ import { AuthService } from '../../../../../core/auth/auth.service';
 })
 export class TopBarComponent implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+
+  private updatePageTitle(): void {
+  let route = this.activatedRoute;
+
+  while (route.firstChild) {
+    route = route.firstChild;
+  }
+
+  this.pageTitle = route.snapshot.data['title'] ?? '';
+}
+
+pageTitle = '';
 
   currentDateTime = '';
 
@@ -18,6 +34,12 @@ export class TopBarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.updateDateTime();
     this.timerId = window.setInterval(() => this.updateDateTime(), 1000);
+
+    this.updatePageTitle();
+
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => this.updatePageTitle());
   }
 
   ngOnDestroy(): void {
@@ -28,7 +50,7 @@ export class TopBarComponent implements OnInit, OnDestroy {
 
   private updateDateTime(): void {
     const now = new Date();
-    
+
     const date = new Intl.DateTimeFormat('pt-BR', {
       weekday: 'long',
       day: '2-digit',
