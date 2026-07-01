@@ -171,10 +171,8 @@
 .upload-lots-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   align-self: stretch;
-  border-radius: 12px;
-  border: 1px solid #252525;
+
 }
 
 .upload-sync-error {
@@ -187,16 +185,80 @@
   font-size: 13px;
 }
 .upload-lot {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #252525;
+    border-radius: 12px;
+    background: #131313;
+}
+
+.upload-lot-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 16px 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.upload-files {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid #252525;
+}
+
+.upload-files-body {
   display: flex;
-  padding: 16px 20px;
-  gap: 16px;
-  align-self: stretch;
   align-items: center;
-  border-radius: 12px;
-  border: 2px solid #252525;
-  background: #131313;
-  overflow: hidden;
-  cursor: pointer;
+  gap: 20px;
+  align-self: stretch;
+  padding: 16px;
+}
+
+.upload-files-list{
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 20px;
+}
+
+.upload-files-header {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 8px 100px 8px 16px;
+    border-bottom: 1px solid #252525;
+}
+
+.upload-files-info {
+  display: flex;
+  width: 658px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.upload-files-column {
+  display: flex;
+  width: 64px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.files-header-title {
+  color: #6E6E73;
+  font-family: Inter;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
 .upload-lot-icon-progress {
@@ -275,6 +337,17 @@
   border-radius: 1.5px;
   background: #885701;
   transition: width 0.3s ease;
+}
+
+.upload-files-header {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  padding: 8px 100px 8px 16px;
+  justify-content: space-between;
+  align-self: stretch;
+  align-items: center;
+  box-sizing: border-box;
 }
 
 .upload-lot-actions {

@@ -27,7 +27,7 @@
       <div class="upload-content">MP3, WAV, FLAC, AAC, M4A e OGG · Máx. 100 MB por arquivo</div>
     </div>
   </button>
-  
+
   <div class="upload-queue-header">
     <div class="upload-queue">
       <p>Fila de Upload</p>
@@ -46,58 +46,137 @@
   </div>
 
   <div class="upload-lots-list">
-  @for (lot of lots(); track lot.id) {
-    <button
-      type="button"
-      class="upload-lot"
-      (click)="toggleLot(lot.id)"
-      [attr.aria-expanded]="lot.expanded"
-    >
-      @if (lot.progress === 100) {
-        <span class="upload-lot-icon-concluded" aria-hidden="true">
-          <img src="assets/icons/lot-concluded-icon.svg" alt="" />
-        </span>
-      }@else {
-        <span class="upload-lot-icon-progress" aria-hidden="true">
-          <img src="assets/icons/lot-icon.svg" alt="" />
-        </span>
-      }
-      <div class="upload-lot-body">
-        <div class="upload-lot-header">
-          <div class="upload-title">
-            {{ lot.name }}
-          </div>
-          @if (lot.progress === 100) {
-            <span class="upload-lot-progress-concluded">● Concluído</span>
-          }@else {
-            <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
-          }
-        </div>
-        <div class="upload-content">
-          Conteúdo do lote sempre visível
-        </div>
+    @for (lot of lots(); track lot.id) {
+      <div class="upload-lot">
 
-        @if (lot.progress < 100) {
-          <div
-            class="upload-lot-progress-bar"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            [attr.aria-valuenow]="lot.progress"
-          >
-            <div
-              class="upload-lot-progress-fill"
-              [style.width.%]="lot.progress"
-            ></div>
+        <button
+          type="button"
+          class="upload-lot-button"
+          (click)="toggleLot(lot.id)"
+          [attr.aria-expanded]="lot.expanded"
+        >
+          @if (lot.progress === 100) {
+            <span class="upload-lot-icon-concluded" aria-hidden="true">
+              <img src="assets/icons/lot-concluded-icon.svg" alt="" />
+            </span>
+          }@else {
+            <span class="upload-lot-icon-progress" aria-hidden="true">
+              <img src="assets/icons/lot-icon.svg" alt="" />
+            </span>
+          }
+          <div class="upload-lot-body">
+            <div class="upload-lot-header">
+              <div class="upload-title">
+                {{ lot.name }}
+              </div>
+              @if (lot.progress === 100) {
+                <span class="upload-lot-progress-concluded">● Concluído</span>
+              }@else {
+                <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
+              }
+            </div>
+            <div class="upload-content">
+              Conteúdo do lote sempre visível
+            </div>
+
+            @if (lot.progress < 100) {
+              <div
+                class="upload-lot-progress-bar"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="lot.progress"
+              >
+                <div
+                  class="upload-lot-progress-fill"
+                  [style.width.%]="lot.progress"
+                ></div>
+              </div>
+            }
+          </div>
+          <lucide-icon
+            class="upload-lot-chevron"
+            [img]="ChevronDown"
+            [class.open]="lot.expanded">
+          </lucide-icon>
+        </button>
+        @if (lot.expanded) {
+          <div class="upload-files">
+            <div class="upload-files-header">
+              <div class="upload-files-info">
+                <span class="files-header-title">Música</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">BPM</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">Tempo</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">Tom</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">Energia</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">LUFS</span>
+              </div>
+
+              <div class="upload-files-column">
+                <span class="files-header-title">Tags</span>
+              </div>
+            </div>
+
+            <!-- Lots list -->
+            <div class="upload-file-list">
+              <div class="upload-files-body">
+                @if (lot.progress === 100) {
+                  <span class="upload-lot-icon-concluded" aria-hidden="true">
+                    <img src="assets/icons/lot-concluded-icon.svg" alt="" />
+                  </span>
+                }@else {
+                  <span class="upload-lot-icon-progress" aria-hidden="true">
+                    <img src="assets/icons/lot-icon.svg" alt="" />
+                  </span>
+                }
+                <div class="upload-lot-body">
+                  <div class="upload-lot-header">
+                    <div class="upload-title">
+                      {{ lot.name }}
+                    </div>
+
+                    <!--Barra de uploado individual dos arquivos-->
+                    @if (lot.progress < 100) {
+                      <div
+                        class="upload-lot-progress-bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="lot.progress"
+                      >
+                        <div
+                          class="upload-lot-progress-fill"
+                          [style.width.%]="lot.progress"
+                        ></div>
+                      </div>
+                    }
+                  </div>
+                  <div class="upload-content">
+                    Nome da música aqui
+                  </div>
+
+                </div>
+              </div>
+            </div>
           </div>
         }
+
       </div>
-            <lucide-icon
-              class="upload-lot-chevron"
-              [img]="ChevronDown"
-              [class.open]="lot.expanded">
-            </lucide-icon>
-    </button>
-  }
-</div>
+    }
+  </div>
 </div>
