@@ -14,49 +14,49 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
         data: {
           title: 'Dashboard',
-        }
+        },
       },
       {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.ClientsPage),
         data: {
           title: 'Clientes',
-        }
+        },
       },
       {
         path: 'playlists',
         loadComponent: () => import('./pages/playlists/playlists').then((m) => m.PlaylistsPage),
         data: {
           title: 'Playlists',
-        }
+        },
       },
       {
         path: 'podcast',
         loadComponent: () => import('./pages/podcast/podcast').then((m) => m.PodcastPage),
         data: {
           title: 'Podcast',
-        }
+        },
       },
       {
         path: 'library',
         loadComponent: () => import('./pages/library/library').then((m) => m.LibraryPage),
         data: {
           title: 'Biblioteca de Músicas',
-        }
+        },
       },
       {
         path: 'upload',
         loadComponent: () => import('./pages/upload/upload').then((m) => m.UploadPage),
         data: {
           title: 'Upload de Músicas',
-        }
+        },
       },
       {
         path: 'plans',
         loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage),
         data: {
           title: 'Planos',
-        }
+        },
       },
     ],
   },

@@ -20,11 +20,7 @@ export class SideNavbarComponent {
     {
       title: 'Geral',
       items: [
-        { label: 'Home',
-          route: '/admin/dashboard',
-          iconSrc: 'assets/icons/home.svg',
-          exact: true
-        },
+        { label: 'Home', route: '/admin/dashboard', iconSrc: 'assets/icons/home.svg', exact: true },
         {
           label: 'Clientes',
           route: '/admin/clients',

@@ -8,4 +8,3 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './clients.css',
 })
 export class ClientsPage {}
-

@@ -94,23 +94,26 @@ export class TracksPage implements OnInit {
     }
     this.uploadState.set('uploading');
     this.errorMessage.set('');
-    this.tracksService.upload(current, { titulo: this.titulo(), artista: this.artista() }).subscribe({
-      next: () => {
-        this.clearForm();
-        this.uploadState.set('idle');
-        this.refresh();
-      },
-      error: (error: unknown) => {
-        this.errorMessage.set(this.describeError(error, 'Não foi possível enviar a faixa.'));
-        this.uploadState.set('error');
-      },
-    });
+    this.tracksService
+      .upload(current, { titulo: this.titulo(), artista: this.artista() })
+      .subscribe({
+        next: () => {
+          this.clearForm();
+          this.uploadState.set('idle');
+          this.refresh();
+        },
+        error: (error: unknown) => {
+          this.errorMessage.set(this.describeError(error, 'Não foi possível enviar a faixa.'));
+          this.uploadState.set('error');
+        },
+      });
   }
 
   protected reprocess(track: Track): void {
     this.tracksService.reprocess(track.id).subscribe({
       next: () => this.refresh(),
-      error: (error: unknown) => this.listError.set(this.describeError(error, 'Falha ao reprocessar.')),
+      error: (error: unknown) =>
+        this.listError.set(this.describeError(error, 'Falha ao reprocessar.')),
     });
   }
 

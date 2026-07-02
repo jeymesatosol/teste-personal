@@ -16,16 +16,16 @@ export class TopBarComponent implements OnInit, OnDestroy {
   private readonly activatedRoute = inject(ActivatedRoute);
 
   private updatePageTitle(): void {
-  let route = this.activatedRoute;
+    let route = this.activatedRoute;
 
-  while (route.firstChild) {
-    route = route.firstChild;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+
+    this.pageTitle = route.snapshot.data['title'] ?? '';
   }
 
-  this.pageTitle = route.snapshot.data['title'] ?? '';
-}
-
-pageTitle = '';
+  pageTitle = '';
 
   currentDateTime = '';
 
@@ -38,7 +38,7 @@ pageTitle = '';
     this.updatePageTitle();
 
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => this.updatePageTitle());
   }
 

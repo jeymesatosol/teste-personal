@@ -48,7 +48,6 @@
   <div class="upload-lots-list">
     @for (lot of lots(); track lot.id) {
       <div class="upload-lot">
-
         <button
           type="button"
           class="upload-lot-button"
@@ -59,7 +58,7 @@
             <span class="upload-lot-icon-concluded" aria-hidden="true">
               <img src="assets/icons/lot-concluded-icon.svg" alt="" />
             </span>
-          }@else {
+          } @else {
             <span class="upload-lot-icon-progress" aria-hidden="true">
               <img src="assets/icons/lot-icon.svg" alt="" />
             </span>
@@ -71,7 +70,7 @@
               </div>
               @if (lot.progress === 100) {
                 <span class="upload-lot-progress-concluded">● Concluído</span>
-              }@else {
+              } @else {
                 <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
               }
             </div>
@@ -87,17 +86,11 @@
                 aria-valuemax="100"
                 [attr.aria-valuenow]="lot.progress"
               >
-                <div
-                  class="upload-lot-progress-fill"
-                  [style.width.%]="lot.progress"
-                ></div>
+                <div class="upload-lot-progress-fill" [style.width.%]="lot.progress"></div>
               </div>
             }
           </div>
-          <lucide-icon
-            class="upload-lot-chevron"
-            [img]="ChevronDown"
-            [class.open]="lot.expanded">
+          <lucide-icon class="upload-lot-chevron" [img]="ChevronDown" [class.open]="lot.expanded">
           </lucide-icon>
         </button>
         @if (lot.expanded) {
@@ -139,29 +132,22 @@
                   <span class="upload-lot-icon-concluded" aria-hidden="true">
                     <img src="assets/icons/lot-concluded-icon.svg" alt="" />
                   </span>
-                }@else {
+                } @else {
                   <span class="upload-lot-icon-progress" aria-hidden="true">
                     <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <circle
-                     cx="9"
-                     cy="9"
-                     r="6.5"
-                     class="status-circle"
-                    />
-                  </svg>
+                      width="18"
+                      height="18"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle cx="9" cy="9" r="6.5" class="status-circle" />
+                    </svg>
                   </span>
                 }
                 <div class="upload-lot-body">
                   <div class="upload-lot-header">
-                    <div class="upload-title">
-                      Nome da musica
-                    </div>
+                    <div class="upload-title">Nome da musica</div>
 
                     <!--Barra de uploado individual dos arquivos-->
                     @if (lot.progress < 100) {
@@ -172,10 +158,7 @@
                         aria-valuemax="100"
                         [attr.aria-valuenow]="lot.progress"
                       >
-                        <div
-                          class="upload-lot-progress-fill"
-                          [style.width.%]="lot.progress"
-                        ></div>
+                        <div class="upload-lot-progress-fill" [style.width.%]="lot.progress"></div>
                       </div>
 
                       <span class="upload-lot-progress">
@@ -186,29 +169,21 @@
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
                         >
-                          <circle
-                            cx="9"
-                            cy="9"
-                            r="6.5"
-                            class="status-circle"
-                          />
+                          <circle cx="9" cy="9" r="6.5" class="status-circle" />
                         </svg>
 
                         Processando · {{ lot.progress }}%
                       </span>
                     }
-
                   </div>
                   <div class="upload-content">
                     Nome da música- tamanho do arquivo(MB) - formato do arquivo
                   </div>
-
                 </div>
               </div>
             </div>
           </div>
         }
-
       </div>
     }
   </div>

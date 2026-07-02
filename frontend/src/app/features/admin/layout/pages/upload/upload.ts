@@ -29,7 +29,7 @@ export class UploadPage implements OnDestroy {
   readonly ChevronUp = ChevronUp;
   readonly ChevronDown = ChevronDown;
 
-    lots = signal([
+  lots = signal([
     {
       id: 1,
       name: 'Lote Mercadão — tarde',
@@ -52,9 +52,7 @@ export class UploadPage implements OnDestroy {
 
   toggleLot(id: number) {
     this.lots.update((lots) =>
-      lots.map((lot) =>
-        lot.id === id ? { ...lot, expanded: !lot.expanded } : lot,
-      ),
+      lots.map((lot) => (lot.id === id ? { ...lot, expanded: !lot.expanded } : lot)),
     );
   }
 

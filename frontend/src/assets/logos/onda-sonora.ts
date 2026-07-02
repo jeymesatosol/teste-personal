@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import { Component } from '@angular/core';
 @Component({
   selector: 'app-onda-sonora',
   templateUrl: './onda-sonora.svg',
