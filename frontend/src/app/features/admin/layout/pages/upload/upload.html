@@ -32,159 +32,122 @@
     <div class="upload-queue">
       <p>Fila de Upload</p>
       <div class="upload-queue-details">
-        <p>1 arquivo em fila de upload- Deve atualizar conforme os intens da lista</p>
+        <p>{{ resumoFila() }}</p>
       </div>
     </div>
     <div class="upload-actions">
       <div class="upload-action-button">
-        <button>Limpar concluídos</button>
+        <button
+          type="button"
+          (click)="limparConcluidos()"
+          [disabled]="totalConcluidos() === 0"
+        >
+          Limpar concluídos
+        </button>
       </div>
       <div class="upload-action-button">
-        <button>Pausar fila</button>
+        <button
+          type="button"
+          (click)="alternarPausa()"
+          [disabled]="totalUploadsLocais() === 0"
+          [attr.aria-pressed]="pausado()"
+        >
+          {{ pausado() ? 'Retomar fila' : 'Pausar fila' }}
+        </button>
       </div>
     </div>
   </div>
 
   <div class="upload-lots-list">
-    @for (lot of lots(); track lot.id) {
-      <div class="upload-lot">
-        <button
-          type="button"
-          class="upload-lot-button"
-          (click)="toggleLot(lot.id)"
-          [attr.aria-expanded]="lot.expanded"
-        >
-          @if (lot.progress === 100) {
-            <span class="upload-lot-icon-concluded" aria-hidden="true">
-              <img src="assets/icons/lot-concluded-icon.svg" alt="" />
-            </span>
-          } @else {
-            <span class="upload-lot-icon-progress" aria-hidden="true">
-              <img src="assets/icons/lot-icon.svg" alt="" />
-            </span>
-          }
-          <div class="upload-lot-body">
-            <div class="upload-lot-header">
-              <div class="upload-title">
-                {{ lot.name }}
+    @if (itens().length === 0) {
+      <div class="upload-lot upload-lot-empty">
+        <div class="upload-files-body">
+          <div class="upload-content">Nenhum arquivo selecionado.</div>
+        </div>
+      </div>
+    } @else {
+      @for (item of itens(); track item.uid) {
+        <div class="upload-lot">
+          <div class="upload-files-body">
+            @if ((item.estado === 'failed' && item.musicaId) || podeRemover(item)) {
+              <span class="upload-lot-icon-progress" aria-hidden="true">
+                <img src="assets/icons/upload-erro.svg" alt="" />
+              </span>
+            } @else if (estaConcluido(item)) {
+              <span class="upload-lot-icon-concluded" aria-hidden="true">
+                <img src="assets/icons/lot-concluded-icon.svg" alt="" />
+              </span>
+            } @else {
+              <span class="upload-lot-icon-progress" aria-hidden="true">
+                <img src="assets/icons/lot-icon.svg" alt="" />
+              </span>
+            }
+
+            <div class="upload-lot-body">
+              <div class="upload-lot-header">
+                <div class="upload-title">
+                  {{ estaConcluido(item) ? (item.titulo || item.nome) : item.nome }}
+                </div>
+                <!--Barra de progresso-->
+                  @if (item.estado === 'uploading') {
+                    <div
+                      class="upload-lot-progress-bar"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      [attr.aria-valuenow]="item.pct"
+                    >
+                      <div class="upload-lot-progress-fill" [style.width.%]="item.pct"></div>
+                    </div>
+                  }
+                <span
+                  class="upload-lot-progress"
+                  [class.upload-lot-progress-concluded]="estaConcluido(item)"
+                  [class.upload-lot-progress-error]="item.estado === 'failed'"
+                >
+                  {{ statusLabel(item) }}
+                </span>
               </div>
-              @if (lot.progress === 100) {
-                <span class="upload-lot-progress-concluded">● Concluído</span>
-              } @else {
-                <span class="upload-lot-progress">● Processando · {{ lot.progress }}%</span>
+
+              <div class="upload-content">
+                {{ item.artista || 'Artista não informado' }} ·
+                {{ item.tamanho }} ·
+                {{ item.file.type || 'Formato não informado' }}
+              </div>
+
+              @if (item.erro) {
+                <div class="upload-sync-error">
+                  {{ item.erro }}
+                </div>
               }
             </div>
-            <div class="upload-content">
-              Quantidade de itens - status do upload - disponiveis na biblioteca
-            </div>
 
-            @if (lot.progress < 100) {
-              <div
-                class="upload-lot-progress-bar"
-                role="progressbar"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                [attr.aria-valuenow]="lot.progress"
-              >
-                <div class="upload-lot-progress-fill" [style.width.%]="lot.progress"></div>
+            @if ((item.estado === 'failed' && item.musicaId) || podeRemover(item)) {
+              <div class="upload-lot-actions">
+                @if (item.estado === 'failed' && item.musicaId) {
+                  <button
+                    type="button"
+                    class="upload-action-button"
+                    (click)="reprocessar(item)"
+                  >
+                    Reprocessar
+                  </button>
+                }
+
+                @if (podeRemover(item)) {
+                  <button
+                    type="button"
+                    class="upload-action-button"
+                    (click)="remover(item)"
+                  >
+                    Remover
+                  </button>
+                }
               </div>
             }
           </div>
-          <lucide-icon class="upload-lot-chevron" [img]="ChevronDown" [class.open]="lot.expanded">
-          </lucide-icon>
-        </button>
-        @if (lot.expanded) {
-          <div class="upload-files">
-            <div class="upload-files-header">
-              <div class="upload-files-info">
-                <span class="files-header-title">Música</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">BPM</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">Tempo</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">Tom</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">Energia</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">LUFS</span>
-              </div>
-
-              <div class="upload-files-column">
-                <span class="files-header-title">Tags</span>
-              </div>
-            </div>
-
-            <!-- Lots list -->
-            <div class="upload-file-list">
-              <div class="upload-files-body">
-                @if (lot.progress === 100) {
-                  <span class="upload-lot-icon-concluded" aria-hidden="true">
-                    <img src="assets/icons/lot-concluded-icon.svg" alt="" />
-                  </span>
-                } @else {
-                  <span class="upload-lot-icon-progress" aria-hidden="true">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <circle cx="9" cy="9" r="6.5" class="status-circle" />
-                    </svg>
-                  </span>
-                }
-                <div class="upload-lot-body">
-                  <div class="upload-lot-header">
-                    <div class="upload-title">Nome da musica</div>
-
-                    <!--Barra de uploado individual dos arquivos-->
-                    @if (lot.progress < 100) {
-                      <div
-                        class="upload-lot-progress-bar"
-                        role="progressbar"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        [attr.aria-valuenow]="lot.progress"
-                      >
-                        <div class="upload-lot-progress-fill" [style.width.%]="lot.progress"></div>
-                      </div>
-
-                      <span class="upload-lot-progress">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 18 18"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle cx="9" cy="9" r="6.5" class="status-circle" />
-                        </svg>
-
-                        Processando · {{ lot.progress }}%
-                      </span>
-                    }
-                  </div>
-                  <div class="upload-content">
-                    Nome da música- tamanho do arquivo(MB) - formato do arquivo
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
+        </div>
+      }
     }
   </div>
 </div>

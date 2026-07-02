@@ -1,8 +1,8 @@
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, filter, map } from 'rxjs';
+import { Observable, filter, map, forkJoin, of } from 'rxjs';
 
-import { API_MUSICAS_STATUS, API_UPLOADS } from './upload.config';
+import { API_MUSICAS, API_UPLOADS } from './upload.config';
 import { MusicaStatus, StatusMusicaApi, UploadEvent, UploadResponse } from './upload.model';
 
 /**
@@ -58,9 +58,13 @@ export class UploadService {
   }
 
   obterStatus(ids: string[]): Observable<MusicaStatus[]> {
-    return this.http.get<MusicaStatus[]>(API_MUSICAS_STATUS, {
-      params: { ids: ids.join(',') },
-    });
+    if (ids.length === 0) {
+      return of([]);
+    }
+
+    const consultas = ids.map((id) => this.http.get<MusicaStatus>(`${API_MUSICAS}/${id}`));
+
+    return forkJoin(consultas);
   }
 
   reprocessar(id: string): Observable<{ id: string; status: StatusMusicaApi }> {

@@ -29,33 +29,6 @@ export class UploadPage implements OnDestroy {
   readonly ChevronUp = ChevronUp;
   readonly ChevronDown = ChevronDown;
 
-  lots = signal([
-    {
-      id: 1,
-      name: 'Lote Mercadão — tarde',
-      expanded: true,
-      progress: 60,
-    },
-    {
-      id: 2,
-      name: 'Lote Manhã Bakery',
-      expanded: false,
-      progress: 100,
-    },
-    {
-      id: 3,
-      name: 'Lote Solúvel',
-      expanded: false,
-      progress: 100,
-    },
-  ]);
-
-  toggleLot(id: number) {
-    this.lots.update((lots) =>
-      lots.map((lot) => (lot.id === id ? { ...lot, expanded: !lot.expanded } : lot)),
-    );
-  }
-
   private readonly upload = inject(UploadService);
 
   /** Fila completa de itens (pending → processed/confirmed/failed). */
@@ -105,12 +78,29 @@ export class UploadPage implements OnDestroy {
     }
   }
 
-  adicionar(files: FileList | File[]) {
-    const lista = Array.from(files);
-    if (lista.length === 0) return;
+  adicionar(files: FileList) {
+    const chavesExistentes = new Set(
+      this.itens().map((item) => `${item.file.name}-${item.file.size}-${item.file.lastModified}`),
+    );
 
-    const novos: ItemUpload[] = lista.map((file) => {
+    const lista = Array.from(files).filter((file) => {
+      const chave = `${file.name}-${file.size}-${file.lastModified}`;
+
+      if (chavesExistentes.has(chave)) {
+        return false;
+      }
+
+      chavesExistentes.add(chave);
+      return true;
+    });
+
+    if (lista.length === 0) {
+      return;
+    }
+
+    const novos = lista.map((file) => {
       const erro = validarArquivo(file);
+
       return {
         uid: this.gerarUid(),
         file,
@@ -119,10 +109,11 @@ export class UploadPage implements OnDestroy {
         pct: 0,
         estado: erro ? ('failed' as EstadoItem) : ('pending' as EstadoItem),
         erro: erro ?? undefined,
-      };
+        musicaId: undefined,
+      } satisfies ItemUpload;
     });
 
-    this.itens.update((xs) => [...xs, ...novos]);
+    this.itens.update((itens) => [...itens, ...novos]);
     this.bombear();
     this.garantirPolling();
   }
@@ -261,7 +252,7 @@ export class UploadPage implements OnDestroy {
   }
 
   limparConcluidos() {
-    this.itens.update((xs) => xs.filter((i) => !this.estaFinalizado(i)));
+    this.itens.update((xs) => xs.filter((item) => !this.estaConcluido(item)));
   }
 
   alternarPausa() {

@@ -324,6 +324,7 @@
 }
 
 .upload-lot-progress-bar {
+  display: flex;
   width: 256px;
   height: 3px;
   background: #252525;
@@ -332,6 +333,7 @@
 }
 
 .upload-lot-progress-fill {
+  display: flex;
   height: 100%;
   border-radius: 1.5px;
   background: #885701;
